@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>KUF Pedido para taller</title>
+<link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--az:#2e2a74;--mg:#e61e56;--bg:#f4f4f9;--card:#fff;--tx:#1b1a35;--mu:#67668a;--bd:#dedcec;--ok:#16895a;--rd:#d92d20;--vi:#3a3d9e;--vt:#3a3d9e}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#121127;--card:#1c1b3a;--tx:#f0efff;--mu:#a5a4c8;--bd:#33325c;--az:#8c86ff;--rd:#ff7b72;--vt:#a9a5ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 Ubuntu,system-ui,sans-serif;padding-bottom:40px}
+header{background:#2e2a74;color:#fff;padding:14px 16px;padding-top:max(14px,env(safe-area-inset-top))}
+header h1{margin:0;font-size:20px;font-weight:700}
+header p{margin:2px 0 0;font-size:13px;opacity:.8}
+main{max-width:640px;margin:0 auto;padding:12px}
+.c{background:var(--card);border:1px solid var(--bd);border-left:6px solid var(--dc,var(--bd));border-radius:10px;padding:14px;margin-bottom:12px}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.name{font-weight:700;font-size:18px}.code{font-size:13px;color:var(--mu)}
+.sub{color:var(--mu);font-size:15px;margin-top:2px}
+.ent{display:flex;align-items:center;gap:10px;margin-top:10px}
+.dot{width:16px;height:16px;border-radius:50%;flex:none;background:var(--dc,#999);box-shadow:0 0 0 4px color-mix(in srgb,var(--dc,#999) 25%,transparent)}
+.ef{font-weight:700;font-size:15px}.er{font-size:13px;color:var(--mu)}
+.late .er,.today .er{color:var(--rd);font-weight:700}
+h2{font-size:16px;margin:16px 0 8px}
+.itd{border:1px solid var(--bd);border-radius:10px;padding:10px;margin:0 0 10px;background:var(--bg)}
+.ith{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.pill{display:inline-block;background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:2px 10px;font-size:12px;margin-left:6px}
+.tt2{width:100%;border-collapse:collapse;font-size:15px;background:var(--card)}
+.tt2 th,.tt2 td{padding:7px 12px;border:1px solid var(--bd);text-align:left}
+.tt2 th{background:color-mix(in srgb,var(--vt) 12%,var(--card));color:var(--vt);font-weight:600}
+.tt2 td:last-child,.tt2 th:last-child{text-align:right;width:38%}
+.tt2 td:last-child{font-weight:700;font-size:16px}
+.tt2 tfoot td{background:color-mix(in srgb,var(--vt) 7%,var(--card));font-weight:700}
+.desc{white-space:pre-wrap;font-size:15px}
+.mks{display:flex;gap:10px;flex-wrap:wrap}
+.mk{width:140px}
+.mk a img,.mk img{width:140px;height:140px;object-fit:cover;border-radius:8px;border:1px solid var(--bd);display:block;margin-bottom:6px;background:#fff}
+button.b{font:inherit;font-weight:500;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:10px 14px;cursor:pointer}
+button.p{background:var(--mg);border-color:var(--mg);color:#fff;font-weight:700}
+button.b:disabled{opacity:.6;cursor:default}
+.mk button{width:100%;padding:6px;font-size:13px}
+.up{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.empty{text-align:center;color:var(--mu);padding:40px 12px}
+#msg{position:fixed;left:12px;right:12px;top:12px;background:#2e2a74;color:#fff;border-radius:10px;padding:12px;display:none;z-index:20}
+#msg.err{background:var(--mg)}
+button:focus-visible{outline:2px solid var(--mg);outline-offset:1px}
+</style>
+</head>
+<body>
+<header><h1>KUF Personalización Textil</h1><p>Pedido para taller</p></header>
+<main id="app"><div class="empty">Cargando pedido...</div></main>
+<div id="msg"></div>
+<input id="mkIn" type="file" accept="image/*" multiple hidden>
+
+<script>
+const SB_URL='https://gappwzovrvedtetrhizb.supabase.co';
+const SB_KEY='sb_publishable_VWAHi4tdiQO02T1idV1BGA_emxdOKkD';
+const AUTH=SB_KEY.startsWith('eyJ')?{Authorization:'Bearer '+SB_KEY}:{};
+const H={apikey:SB_KEY,...AUTH,'Content-Type':'application/json'};
+/* Lectura: vista pedidos_taller (sin precios, teléfono ni documento). Escritura: solo la columna mockups. */
+const rest=(t,q,o={})=>fetch(`${SB_URL}/rest/v1/${t}${q}`,{...o,headers:{...H,Prefer:'return=representation',...(o.headers||{})}})
+  .then(async r=>{if(!r.ok)throw new Error(await r.text());return r.status===204?null:r.json()});
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hoy=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const TEXTIL=new Set(['Poleron Canguro','Poleron con Cierre','Canguro Desgastado','Polera Polo','Polera Pique','Polera Oversize','Polera Tubular','Polera Deportiva (Sublimada)','Jogger','Jockey','Jockey Gabardina','Jockey Poliéster','Solo Estampado','Bandana Sublimada']);
+const N=new URLSearchParams(location.search).get('n');
+let P=null;
+
+function aviso(t,err){const m=$('msg');m.textContent=t;m.className=err?'err':'';m.style.display='block';setTimeout(()=>m.style.display='none',err?7000:2500)}
+const COLD=d=>d<0?'#b91c1c':d===0?'#ef4444':d===1?'#f97316':d<=3?'#facc15':d<=7?'#84cc16':'#16a34a';
+const dias=f=>Math.round((new Date(f+'T00:00:00')-new Date(hoy()+'T00:00:00'))/864e5);
+const fFull=f=>f?new Date(f+'T12:00:00').toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'sin fecha';
+const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+const cod=p=>`KUF-${(p.fecha_emision||hoy()).slice(0,4)}-${String(p.numero).padStart(4,'0')}`;
+function estadoEntrega(p){
+  if(p.entregado_at)return{c:'',t:'Entregado',col:'#9ca3af'};
+  if(p.estado==='Terminado')return{c:'',t:'Terminado',col:'#9ca3af'};
+  if(!p.fecha_entrega)return{c:'',t:'Sin fecha de entrega',col:'#9ca3af'};
+  const d=dias(p.fecha_entrega),col=COLD(d);
+  if(d<0)return{c:'late',t:`Atrasado ${-d} ${d===-1?'día':'días'}`,col};
+  if(d===0)return{c:'today',t:'Entrega hoy',col};
+  if(d===1)return{c:'',t:'Entrega mañana',col};
+  return{c:'',t:`Faltan ${d} días`,col};
+}
+const norm=x=>{const tl=(x.tl&&x.tl.length)?x.tl:[{t:x.t||'',c:x.c||1}];return{...x,tl,c:tl.reduce((a,s)=>a+(s.c||0),0)}};
+
+function bloqueItems(p){
+  if(!(p.items&&p.items.length))return `<div class="itd"><div class="ith"><b>Producto</b></div><div class="desc">Sin detalle de ítems.</div></div>`;
+  return p.items.map(x=>{const n=norm(x);
+    return `<div class="itd"><div class="ith"><b>${esc(n.p)}</b><span>${TEXTIL.has(n.p)&&n.z?`<span class="pill">${n.z} ${n.z>1?'zonas':'zona'}</span>`:''}${n.k?`<span class="pill">Color: ${esc(n.k)}</span>`:''}</span></div>
+      <table class="tt2"><thead><tr><th>Talla</th><th>Cantidad</th></tr></thead><tbody>${n.tl.map(s=>`<tr><td>${esc(s.t)||'Sin talla'}</td><td>${s.c}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total unidades</td><td>${n.c}</td></tr></tfoot></table></div>`}).join('');
+}
+
+function render(){
+  const p=P,e=estadoEntrega(p),mk=p.mockups||[];
+  $('app').innerHTML=`<div class="c ${e.c}" style="--dc:${e.col}">
+    <div class="row"><span class="name">${esc(p.nombre)}</span><span class="code">${cod(p)}</span></div>
+    <div class="sub">${esc(p.pedido)}</div>
+    <div class="ent"><span class="dot"></span><div><div class="ef">Entrega: ${esc(cap(fFull(p.fecha_entrega)))}</div><div class="er">${esc(e.t)}</div></div></div>
+    <h2>Detalle de producción</h2>${bloqueItems(p)}
+    ${p.descripcion?`<h2>Descripción y observaciones</h2><div class="desc">${esc(p.descripcion)}</div>`:''}
+    <h2>Mockup</h2>
+    <div class="mks">${mk.length?mk.map((u,i)=>`<div class="mk"><a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Mockup ${i+1}" loading="lazy"></a><button class="b" data-rm="${i}">Quitar</button></div>`).join(''):'<div class="sub">Aún no hay mockup.</div>'}</div>
+    <div class="up"><button class="b p" id="subir">Subir mockup</button></div>
+  </div>`;
+}
+
+async function cargar(){
+  if(!/^\d+$/.test(N||'')){$('app').innerHTML='<div class="empty">Este enlace no incluye un pedido. Pide el link del pedido a KUF.</div>';return}
+  try{
+    const r=await rest('pedidos_taller',`?select=*&numero=eq.${N}`);
+    if(!r.length){$('app').innerHTML='<div class="empty">No se encontró el pedido.</div>';return}
+    P=r[0];render();
+  }catch(e){$('app').innerHTML='<div class="empty">No se pudo cargar el pedido.</div>';console.error(e)}
+}
+
+function reducir(file){return new Promise((res,rej)=>{
+  const img=new Image(),u=URL.createObjectURL(file);
+  img.onload=()=>{const k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');
+    c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+    c.toBlob(b=>{URL.revokeObjectURL(u);b?res(b):rej(new Error('No se pudo procesar la imagen'))},'image/jpeg',.88)};
+  img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Formato de imagen no compatible'))};
+  img.src=u})}
+async function subirMock(blob){
+  const path=`${new Date().getFullYear()}/${crypto.randomUUID()}.jpg`;
+  const r=await fetch(`${SB_URL}/storage/v1/object/mockups/${path}`,{method:'POST',headers:{apikey:SB_KEY,...AUTH,'Content-Type':'image/jpeg'},body:blob});
+  if(!r.ok)throw new Error('No se pudo subir la imagen: '+await r.text());
+  return `${SB_URL}/storage/v1/object/public/mockups/${path}`;
+}
+/* Siempre parte de la lista actual en el servidor, para no pisar lo que otra persona haya subido */
+async function actualizarMockups(fn){
+  const r=await rest('pedidos_taller',`?select=mockups&numero=eq.${N}`);
+  const nuevo=fn(r[0]&&r[0].mockups||[]);
+  await rest('pedidos',`?numero=eq.${N}`,{method:'PATCH',body:JSON.stringify({mockups:nuevo})});
+}
+
+document.addEventListener('click',async e=>{
+  if(e.target.id==='subir')$('mkIn').click();
+  if(e.target.dataset.rm!==undefined){
+    if(!confirm('¿Quitar este mockup del pedido?'))return;
+    const u=P.mockups[+e.target.dataset.rm];
+    try{await actualizarMockups(l=>l.filter(x=>x!==u));await cargar();aviso('Mockup quitado')}catch(er){aviso('Error: '+er.message,true)}
+  }
+});
+$('mkIn').addEventListener('change',async e=>{
+  const files=[...e.target.files];e.target.value='';
+  if(!files.length)return;
+  const btn=$('subir');btn.disabled=true;btn.textContent='Subiendo...';
+  try{
+    const urls=[];
+    for(const f of files)urls.push(await subirMock(await reducir(f)));
+    await actualizarMockups(l=>[...l,...urls]);
+    await cargar();aviso(urls.length>1?'Mockups subidos':'Mockup subido');
+  }catch(er){aviso(er.message,true);const b=$('subir');if(b){b.disabled=false;b.textContent='Subir mockup'}}
+});
+cargar();
+</script>
+</body>
+</html>

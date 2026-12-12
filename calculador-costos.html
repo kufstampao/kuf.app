@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script>
+/* Acceso: clave única para las páginas internas de KUF (se guarda en este dispositivo) */
+(function(){
+var H='df6d3446c5f9c8a28745d45dbbb01f88818020724b2db534cb05151f9086b6b2';
+try{if(localStorage.getItem('kuf_acceso')===H)return}catch(e){}
+var st=document.createElement('style');
+st.textContent='html.kufl body>*:not(#kufgate){display:none!important}#kufgate{position:fixed;inset:0;background:#2e2a74;display:flex;align-items:center;justify-content:center;padding:20px;z-index:2147483647;font-family:Ubuntu,system-ui,sans-serif}#kufgate form{background:#fff;color:#1b1a35;border-radius:14px;padding:24px;width:100%;max-width:340px;box-shadow:0 8px 30px rgba(0,0,0,.35);display:block}#kufgate h1{margin:0 0 4px;font-size:20px;color:#2e2a74}#kufgate p{margin:0 0 14px;font-size:14px;color:#67668a}#kufgate input{width:100%;font:inherit;padding:12px;border:1px solid #dedcec;border-radius:10px;margin-bottom:10px;color:#1b1a35;background:#fff}#kufgate button{width:100%;font:inherit;font-weight:700;padding:12px;border:0;border-radius:10px;background:#e61e56;color:#fff;cursor:pointer}#kufgate .e{color:#d92d20;font-size:13px;min-height:18px;margin-bottom:8px}';
+document.head.appendChild(st);
+document.documentElement.classList.add('kufl');
+async function sha(t){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}
+function montar(){
+var g=document.createElement('div');g.id='kufgate';
+g.innerHTML='<form><h1>KUF Personalización Textil</h1><p>Ingresa la clave de acceso.</p><input type="password" id="kufpw" placeholder="Clave" autocomplete="current-password" autofocus><div class="e" id="kufer"></div><button type="submit">Entrar</button></form>';
+document.body.appendChild(g);
+g.querySelector('form').addEventListener('submit',async function(e){
+e.preventDefault();
+var v=document.getElementById('kufpw').value.trim();
+try{
+if(await sha(v)===H){try{localStorage.setItem('kuf_acceso',H)}catch(x){}document.documentElement.classList.remove('kufl');g.remove()}
+else{document.getElementById('kufer').textContent='Clave incorrecta.';document.getElementById('kufpw').select()}
+}catch(x){document.getElementById('kufer').textContent='Abre esta página desde su dirección https.'}
+});
+}
+if(document.body)montar();else document.addEventListener('DOMContentLoaded',montar);
+})();
+</script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KUF · Calculador de Costos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#2e2a74;--navy2:#3d38a0;--mag:#e61e56;--bg:#f3f3fa;--card:#fff;--ink:#1d1c3a;--mut:#6b6a8f;--line:#e3e3f0;--green:#18a058;--red:#d63b3b;--amber:#b87400;--amberbg:#fff4dc}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Ubuntu',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;padding-bottom:30px}
+h1,h2,h3{margin:0;font-weight:700}
+header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:14px 16px 0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:1000px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{background:var(--mag);font-weight:700;border-radius:999px;padding:4px 12px}
+.brand h1{font-size:17px}
+.sync{font-size:11px;font-weight:700;border-radius:999px;padding:4px 10px;background:rgba(255,255,255,.15);white-space:nowrap}
+.sync.ok{color:#7ff0bd}.sync.off{color:#ffd27f}
+.home{color:#fff;text-decoration:none;font-size:13px;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:5px 12px;white-space:nowrap}
+.tabs{display:flex;gap:4px;max-width:1000px;margin:12px auto 0;overflow-x:auto}
+.tab{background:none;border:0;color:rgba(255,255,255,.75);font:500 14px Ubuntu;padding:10px 14px;border-radius:10px 10px 0 0;cursor:pointer;white-space:nowrap}
+.tab.on{background:var(--bg);color:var(--navy);font-weight:700}
+main{max-width:1000px;margin:0 auto;padding:16px}
+.view{display:none}.view.on{display:block}
+.cols{display:grid;gap:14px}
+@media(min-width:860px){.cols{grid-template-columns:1fr 1fr;align-items:start}}
+.card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(46,42,116,.08)}
+.card h2{font-size:15px;color:var(--navy);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+label{display:block;font-size:12px;color:var(--mut)}
+input,select,textarea{width:100%;margin-top:4px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;font:15px Ubuntu;color:var(--ink);background:#fafaff}
+textarea{min-height:60px;font-size:13px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--mag);border-color:transparent}
+.pend input,.pend select{background:var(--amberbg);border-color:#f2c46b}
+.pend>span.tag{color:var(--amber);font-weight:700}
+.chk{display:flex;align-items:center;gap:6px;font-size:12px;margin-top:4px;color:var(--mut)}
+.chk input{width:auto;margin:0;accent-color:var(--mag)}
+.btn{border:0;border-radius:999px;padding:10px 16px;font:500 14px Ubuntu;cursor:pointer;background:var(--navy2);color:#fff}
+a.btn{text-decoration:none;display:inline-block}
+.btn.mag{background:var(--mag)}.btn.ghost{background:#ececf8;color:var(--navy)}
+.btn.sm{padding:6px 12px;font-size:13px}.btn.danger{background:#fde8ee;color:var(--mag)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font:500 13px Ubuntu;cursor:pointer;color:var(--navy)}
+.chip.on{background:var(--mag);border-color:var(--mag);color:#fff}
+.pill{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px;background:#ececf8;color:var(--navy)}
+.pill.warn{background:var(--amberbg);color:var(--amber)}
+.alert{background:var(--amberbg);color:#6f4700;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:12px;line-height:1.5}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:7px 6px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mut);font-weight:500;font-size:12px}
+td.pendc{color:var(--amber);font-weight:700}
+tr.tot td{font-weight:700;border-top:2px solid var(--navy);border-bottom:0;font-size:14px}
+tr.cur td{background:#fde8ee}
+td input{margin:0;padding:6px 6px;font-size:13px;text-align:right}
+.tw{overflow-x:auto}
+.tw td,.tw th{padding:6px 4px}
+@media(max-width:520px){.hn{display:none}}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.kv div{background:#f7f7fd;border-radius:12px;padding:10px 12px}
+.kv small{display:block;color:var(--mut);font-size:11px}.kv b{font-size:18px}
+.kv .big{background:var(--navy);color:#fff}.kv .big small{color:rgba(255,255,255,.7)}
+.green{color:var(--green)}.red{color:var(--red)}.magt{color:var(--mag)}
+.marg{display:flex;align-items:center;gap:12px}
+.marg input[type=range]{flex:1;accent-color:var(--mag);padding:0;background:none;border:0}
+.mval{font:700 26px Ubuntu;color:var(--mag);min-width:70px;text-align:right}
+.note{font-size:12px;color:var(--mut);line-height:1.45}
+.sec{font-size:12px;font-weight:700;color:var(--mag);text-transform:uppercase;letter-spacing:.5px;margin:14px 0 6px}
+.ins{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.ins .uc{font-weight:700;color:var(--green);font-size:14px}
+.hist{font-size:12px;color:var(--mut);margin-top:6px}
+.saved{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="brand"><span class="logo">KUF</span><h1>Calculador de Costos</h1></div>
+    <div class="row"><span class="sync" id="sync">● Conectando…</span><a class="home" href="index.html">← Inicio</a></div>
+  </div>
+  <nav class="tabs">
+    <button class="tab on" data-v="sub">Sublimación</button>
+    <button class="tab" data-v="dtf">DTF</button>
+    <button class="tab" data-v="ins">Insumos</button>
+    <button class="tab" data-v="hist">Historial</button>
+    <button class="tab" data-v="aj">Ajustes</button>
+  </nav>
+</header>
+<main>
+  <section class="view on" id="v-sub"></section>
+  <section class="view" id="v-dtf"></section>
+  <section class="view" id="v-ins"></section>
+  <section class="view" id="v-hist"><div class="card"><h2>Historial de cálculos</h2><div id="histList"></div><p class="note" id="histNote"></p></div></section>
+  <section class="view" id="v-aj"></section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ======================================================================
+   KUF · Calculador de Costos v3
+   - Todos los precios de compra se ingresan como los pagas (con IVA y flete).
+   - Si "IVA recuperable" está activo, el costo se calcula NETO (÷1,19),
+     porque ese IVA se recupera como crédito fiscal. El IVA se agrega solo
+     una vez, al precio de venta.
+   - Margen = margen sobre la VENTA: precio neto = costo ÷ (1 − margen).
+   - Un dato vacío queda como "pendiente": no se inventa.
+   ====================================================================== */
+const IVA=0.19, HOY=()=>new Date().toISOString().slice(0,10);
+const $=s=>document.querySelector(s);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const isN=v=>v!==null&&v!==undefined&&v!==''&&isFinite(parseFloat(String(v).replace(',','.')));
+const N=v=>isN(v)?parseFloat(String(v).replace(',','.')):null;
+const num=v=>N(v)??0;
+const fmt=n=>(n<0?'-':'')+'$'+Math.round(Math.abs(n||0)).toLocaleString('es-CL');
+const fmt1=n=>'$'+(Math.round((n||0)*100)/100).toLocaleString('es-CL',{maximumFractionDigits:2});
+const pct=n=>(Math.round(n*10)/10).toLocaleString('es-CL')+'%';
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2200)}
+function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+
+/* ================= VALORES DE KUF (documento del 16-11-2026) ================= */
+const DOC='2026-11-16';
+const NOTA_SUB='Costo neto documentado: $10.083. 16-11-2026: precio de venta definido en $21.990 c/IVA. Tarifas anteriores (propuestas): 1–9 u $26.990 · 10+ $23.990 · 30+ $22.990 · 50+ $22.490.';
+const NOTA_LAM='16-11-2026: precio de venta definido en $8.000 c/IVA. Antes: $9.000 (referencia histórica) y $8.000 c/u por 3 láminas (propuesta). Alternativas evaluadas: $9.500 y $8.500.';
+const DEF={v:3,rev:2,ivaCredito:true,redondeo:'0',
+ insumos:[
+  {id:'tela',nombre:'Tela sublimación',formato:'Rollo 95 m × 150 cm',precio:178000,cant:95,unidad:'m',ancho:150,conIVA:true,proveedor:'',fecha:DOC,hist:[]},
+  {id:'film',nombre:'Film DTF Prestige V2',formato:'Rollo 33 cm × 100 m',precio:46990,cant:100,unidad:'m',ancho:33,conIVA:true,proveedor:'',fecha:DOC,hist:[]},
+  {id:'tinta',nombre:'Tinta DTF',formato:'Botella 500 ml',precio:24000,cant:500,unidad:'ml',ancho:'',conIVA:true,proveedor:'',fecha:DOC,hist:[]},
+  {id:'polvo',nombre:'Poliamida (polvo DTF)',formato:'Bolsa 1 kg',precio:17000,cant:1000,unidad:'g',ancho:'',conIVA:true,proveedor:'',fecha:DOC,hist:[]}
+ ],
+ sub:{sel:'polera',cant:1,margen:50,productos:[
+  {id:'polera',nombre:'Polera sublimada',tela:'tela',consumo:1.2,merma:'',
+   impresion:2000,impIVA:true,confeccion:4500,confIVA:false,mo:2000,moIVA:false,luz:15,luzIVA:true,
+   tarifas:[{desde:1,precio:21990}],
+   notas:NOTA_SUB}]},
+ dtf:{sel:'l2948',cant:1,margen:50,film:'film',tinta:'tinta',polvo:'polvo',tintaM2:20,polvoM2:25,merma:'',mo:'',luz:'',mant:'',
+  productos:[
+   {id:'l2948',nombre:'Lámina 29 × 48 cm',ancho:29,alto:48,prenda:'',estampados:1,extra:'',
+    tarifas:[{desde:1,precio:8000}],notas:NOTA_LAM},
+   {id:'l3048',nombre:'Lámina 30 × 48 cm (mayorista)',ancho:30,alto:48,prenda:'',estampados:1,extra:'',
+    tarifas:[{desde:20,precio:6700}],notas:'Propuesta por volumen (20 u): $6.700; alternativa $6.500.'},
+   {id:'m2',nombre:'Metro cuadrado impreso',ancho:100,alto:100,prenda:'',estampados:1,extra:'',
+    tarifas:[{desde:1,precio:65000}],notas:'Precio de venta por m², IVA incluido.'},
+   {id:'poldtf',nombre:'Polera personalizada DTF',ancho:'',alto:'',prenda:'',estampados:1,extra:'',
+    tarifas:[{desde:1,precio:18000},{desde:10,precio:16200}],notas:'Pendiente confirmar qué estampado incluye el precio de $18.000 y el costo de la polera.'}
+  ]}
+};
+const KEY='kufCalc_v3',JKEY='kufCalc_hist';
+let S=ls(KEY)||clone(DEF);
+const save=()=>ls(KEY,S);
+/* Cambios de precio acordados: se aplican una vez a los datos ya guardados */
+function migrar(){
+  if((S.rev||1)>=2)return;
+  const pol=S.sub.productos.find(x=>x.id==='polera'),lam=S.dtf.productos.find(x=>x.id==='l2948');
+  if(pol){pol.tarifas=[{desde:1,precio:21990}];pol.notas=NOTA_SUB}
+  if(lam){lam.tarifas=[{desde:1,precio:8000}];lam.notas=NOTA_LAM}
+  S.rev=2;
+}
+migrar();
+
+/* ================= COSTOS UNITARIOS ================= */
+const net=(v,conIVA)=>N(v)==null?null:(conIVA&&S.ivaCredito?N(v)/(1+IVA):N(v));
+const ins=id=>S.insumos.find(i=>i.id===id);
+function insCosto(i){if(!i)return null;const p=net(i.precio,i.conIVA),c=N(i.cant);return p!=null&&c?p/c:null}
+const UN={m:'metro',m2:'m²',ml:'ml',g:'gramo',kg:'kg',l:'litro',u:'unidad',cm:'cm'};
+
+/* ================= SUBLIMACIÓN ================= */
+function calcSub(p,q){
+  const pend=[],it=[],t=ins(p.tela),cm=insCosto(t);
+  const need=(v,txt)=>{if(v==null){pend.push(txt);return 0}return v};
+  const merma=N(p.merma); if(merma==null)pend.push('merma de tela');
+  const tela=need(cm,'precio de la tela')*need(N(p.consumo),'consumo de tela')*(1+(merma||0)/100);
+  it.push(['Tela'+(N(p.consumo)!=null?` (${p.consumo} m${merma?` + ${merma}% merma`:''})`:''),tela]);
+  it.push(['Impresión (papel, tinta, desgaste)',need(net(p.impresion,p.impIVA),'costo de impresión')]);
+  it.push(['Corte y confección',need(net(p.confeccion,p.confIVA),'corte y confección')]);
+  it.push(['Mano de obra',need(net(p.mo,p.moIVA),'mano de obra')]);
+  it.push(['Electricidad',need(net(p.luz,p.luzIVA),'electricidad')]);
+  const unit=it.reduce((s,x)=>s+x[1],0);
+  const extra=[];
+  if(cm!=null){extra.push(['Tela por metro lineal',fmt1(cm)]);if(N(t.ancho))extra.push(['Tela por m²',fmt1(cm/(N(t.ancho)/100))])}
+  return{it,unit,total:unit*q,pend,extra};
+}
+/* ================= DTF ================= */
+function calcDtf(p,q){
+  const D=S.dtf,pend=[],it=[],extra=[];
+  const f=ins(D.film),fm=insCosto(f),ra=N(f?.ancho),tml=insCosto(ins(D.tinta)),pg=insCosto(ins(D.polvo));
+  if(fm==null)pend.push('precio del film');if(!ra)pend.push('ancho del film');
+  if(tml==null)pend.push('precio de la tinta');if(pg==null)pend.push('precio de la poliamida');
+  if(N(D.tintaM2)==null)pend.push('consumo de tinta por m²');if(N(D.polvoM2)==null)pend.push('consumo de poliamida por m²');
+  const merma=N(D.merma);if(merma==null)pend.push('merma DTF');
+  const mk=(1+(merma||0)/100);
+  const tM2=num(D.tintaM2)*(tml||0), pM2=num(D.polvoM2)*(pg||0), fM2=ra&&fm!=null?fm/(ra/100):0;
+  extra.push(['Materiales por m² (film + tinta + poliamida)',fmt(fM2+tM2+pM2)]);
+  extra.push(['  · film / tinta / poliamida por m²',`${fmt(fM2)} / ${fmt(tM2)} / ${fmt(pM2)}`]);
+  const opm=[['mano de obra',D.mo],['electricidad',D.luz],['mantenimiento',D.mant]].map(([n,v])=>{if(N(v)==null)pend.push(n+' DTF (por metro)');return N(v)||0});
+  const opM=opm.reduce((a,b)=>a+b,0);
+  if(ra&&fm!=null)extra.push(['Metro lineal impreso (cobertura total)',fmt((fm+(ra/100)*(tM2+pM2))*mk+opM)]);
+  const a=N(p.ancho),h=N(p.alto),e=Math.max(1,num(p.estampados));
+  let lin=0,area=0;
+  if(a==null||h==null)pend.push('medida del estampado');
+  else{area=a*h/10000;const across=ra?Math.floor(ra/a):0;lin=across>=1?(h/across)/100:(ra?(a*h)/ra/100:0);
+    extra.push(['Film usado por pieza',`${(lin*100).toFixed(1)} cm lineales${across>1?` (${across} por ancho)`:''}`]);}
+  const filmU=lin*mk*(fm||0)*e, tintaU=area*tM2*mk*e, polvoU=area*pM2*mk*e;
+  it.push(['Film',filmU],['Tinta',tintaU],['Poliamida',polvoU]);
+  it.push(['Mano de obra',lin*mk*opm[0]*e],['Electricidad',lin*mk*opm[1]*e],['Mantenimiento / cabezales',lin*mk*opm[2]*e]);
+  if(p.prenda!==undefined&&p.id==='poldtf'||p.prenda){
+    const pc=insCosto(ins(p.prenda));if(pc==null)pend.push('costo de la prenda');it.push(['Prenda',pc||0]);
+  }
+  if(isN(p.extra))it.push(['Otros (planchado, empaque…)',N(p.extra)]);
+  const unit=it.reduce((s,x)=>s+x[1],0);
+  extra.unshift(['Costo por pieza'+(e>1?` (${e} estampados)`:''),fmt(unit)]);
+  return{it,unit,total:unit*q,pend,extra};
+}
+
+/* ================= PRECIO (margen sobre venta) ================= */
+function redondear(final){
+  const r=S.redondeo; if(r==='0'||!final)return final;
+  if(r==='990')return Math.ceil((final-990)/1000)*1000+990;
+  return Math.ceil(final/N(r))*N(r);
+}
+function precio(costoU,m){
+  if(m>=100)m=99.9;
+  const netoBase=costoU/(1-m/100);
+  const final=redondear(netoBase*(1+IVA));
+  const neto=final/(1+IVA), util=neto-costoU;
+  return{neto,iva:final-neto,final,util,margen:neto?util/neto*100:0,recargo:costoU?util/costoU*100:0};
+}
+function deFinal(final,costoU){const neto=final/(1+IVA),util=neto-costoU;return{neto,util,margen:neto?util/neto*100:0}}
+
+/* ================= RENDER DE MÓDULO ================= */
+const MOD={sub:{t:'Sublimación textil',calc:calcSub},dtf:{t:'Impresión DTF',calc:calcDtf}};
+function fld(path,lab,val,opts={}){
+  const pend=!isN(val)&&!opts.optional;
+  return `<label class="${pend?'pend':''}">${lab}${pend?' <span class="tag">· pendiente</span>':''}${opts.unit?` (${opts.unit})`:''}
+    <input data-f="${path}" type="number" inputmode="decimal" step="any" min="0" value="${esc(val??'')}" placeholder="${opts.ph||'sin dato'}">
+    ${opts.iva!==undefined?`<span class="chk"><input type="checkbox" data-f="${opts.iva}" ${opts.ivaVal?'checked':''}> valor con IVA</span>`:''}</label>`;
+}
+function insSel(path,val,lab,filter=()=>true,allowNone){
+  const list=S.insumos.filter(filter);
+  return `<label class="${!val&&!allowNone?'pend':''}">${lab}<select data-f="${path}">${allowNone?'<option value="">— Sin prenda —</option>':''}${list.map(i=>`<option value="${i.id}" ${i.id===val?'selected':''}>${esc(i.nombre)}</option>`).join('')}</select></label>`;
+}
+function renderMod(k){
+  const M=S[k],p=M.productos.find(x=>x.id===M.sel)||M.productos[0];M.sel=p.id;
+  const P=`${k}.p.`;
+  let params='';
+  if(k==='sub'){
+    params=`<div class="grid">
+      ${insSel(P+'tela',p.tela,'Tela (insumo)',i=>i.unidad==='m')}
+      ${fld(P+'consumo','Consumo de tela',p.consumo,{unit:'m lineales'})}
+      ${fld(P+'merma','Merma de tela',p.merma,{unit:'%'})}
+      ${fld(P+'impresion','Impresión: papel, tinta, desgaste',p.impresion,{unit:'$',iva:P+'impIVA',ivaVal:p.impIVA})}
+      ${fld(P+'confeccion','Corte y confección',p.confeccion,{unit:'$',iva:P+'confIVA',ivaVal:p.confIVA})}
+      ${fld(P+'mo','Mano de obra',p.mo,{unit:'$',iva:P+'moIVA',ivaVal:p.moIVA})}
+      ${fld(P+'luz','Electricidad',p.luz,{unit:'$',iva:P+'luzIVA',ivaVal:p.luzIVA})}</div>`;
+  }else{
+    params=`<div class="grid">
+      ${fld(P+'ancho','Ancho del estampado',p.ancho,{unit:'cm'})}
+      ${fld(P+'alto','Alto del estampado',p.alto,{unit:'cm'})}
+      ${fld(P+'estampados','Estampados por pieza',p.estampados,{unit:'u'})}
+      ${insSel(P+'prenda',p.prenda,'Prenda (si lleva)',i=>i.unidad==='u',true)}${S.insumos.some(i=>i.unidad==='u')?'':'<p class="note" style="grid-column:1/-1">Para elegir una prenda, agrégala en <b>Insumos</b> con unidad "unidad".</p>'}
+      ${fld(P+'extra','Otros costos por pieza',p.extra,{unit:'$ neto',optional:true,ph:'0'})}</div>
+      <details style="margin-top:12px"><summary class="note" style="cursor:pointer;font-weight:700;color:var(--navy2)">Parámetros generales DTF (todos los productos)</summary>
+      <div class="grid" style="margin-top:10px">
+        ${insSel('dtf.film',M.film,'Film',i=>i.unidad==='m')}${insSel('dtf.tinta',M.tinta,'Tinta',i=>i.unidad==='ml')}${insSel('dtf.polvo',M.polvo,'Poliamida',i=>i.unidad==='g')}
+        ${fld('dtf.tintaM2','Consumo de tinta',M.tintaM2,{unit:'ml por m²'})}
+        ${fld('dtf.polvoM2','Consumo de poliamida',M.polvoM2,{unit:'g por m²'})}
+        ${fld('dtf.merma','Merma film y tinta',M.merma,{unit:'%'})}
+        ${fld('dtf.mo','Mano de obra',M.mo,{unit:'$ neto por metro'})}
+        ${fld('dtf.luz','Electricidad',M.luz,{unit:'$ neto por metro'})}
+        ${fld('dtf.mant','Mantenimiento / cabezales',M.mant,{unit:'$ neto por metro'})}
+      </div><p class="note">Mano de obra, electricidad y mantenimiento se cargan por metro lineal de film impreso.</p></details>`;
+  }
+  $('#v-'+k).innerHTML=`
+  <div class="cols"><div>
+    <div class="card">
+      <h2>${MOD[k].t}<button class="btn sm ghost" data-act="newprod" data-k="${k}">+ Producto</button></h2>
+      <div class="grid">
+        <label>Producto<select data-act="selprod" data-k="${k}">${M.productos.map(x=>`<option value="${x.id}" ${x.id===p.id?'selected':''}>${esc(x.nombre)}</option>`).join('')}</select></label>
+        <label>Cantidad<input data-f="${k}.cant" type="number" min="1" value="${esc(M.cant)}"></label>
+      </div>
+      <label style="margin-top:10px">Nombre del producto<input data-f="${P}nombre" type="text" value="${esc(p.nombre)}"></label>
+      <div class="sec">Parámetros de costo</div>${params}
+      <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn sm danger" data-act="delprod" data-k="${k}">Eliminar producto</button></div>
+    </div>
+    <div class="card"><h2>Notas del producto</h2><textarea data-f="${P}notas" data-text>${esc(p.notas||'')}</textarea></div>
+  </div><div>
+    <div class="card" id="${k}-cost"></div>
+    <div class="card"><h2>Precio de venta</h2>
+      <label>Margen de utilidad sobre la venta</label>
+      <div class="marg"><input type="range" min="0" max="80" step="1" value="${num(M.margen)}" data-f="${k}.margen" data-range><span class="mval" id="${k}-mval">${num(M.margen)}%</span></div>
+      <div class="chips" style="margin:6px 0 12px" id="${k}-chips">${[30,40,45,50,55,60].map(x=>`<button class="chip" data-act="marg" data-k="${k}" data-m="${x}">${x}%</button>`).join('')}</div>
+      <div id="${k}-price"></div>
+      <div class="grid" style="margin-top:12px"><label>Cliente / referencia (opcional)<input id="${k}-cli" type="text" placeholder="Para el historial y el Cotizador"></label></div>
+      <div class="row" style="margin-top:12px"><button class="btn mag" data-act="hist" data-k="${k}">Guardar en historial</button>
+        <a class="btn" href="#" data-act="cot" data-k="${k}">Enviar al Cotizador →</a></div></div>
+    <div class="card" id="${k}-tar"></div>
+  </div></div>`;
+  updMod(k);
+}
+function updMod(k){
+  if(!$('#'+k+'-cost'))return;
+  const M=S[k],p=M.productos.find(x=>x.id===M.sel),q=Math.max(1,num(M.cant)),r=MOD[k].calc(p,q),m=num(M.margen);
+  $('#'+k+'-cost').innerHTML=`<h2>Costo real (neto, sin IVA)</h2>
+    ${r.pend.length?`<div class="alert"><b>Parámetros pendientes:</b> ${r.pend.map(esc).join(', ')}.<br>Mientras falten, el costo real es <b>mayor</b> al que se muestra.</div>`:''}
+    <table><tr><th>Concepto</th><th>Por unidad</th><th>Total (${q})</th></tr>
+    ${r.it.map(([n,v])=>`<tr><td>${esc(n)}</td><td>${fmt(v)}</td><td>${fmt(v*q)}</td></tr>`).join('')}
+    <tr class="tot"><td>Costo</td><td>${fmt(r.unit)}</td><td>${fmt(r.total)}</td></tr></table>
+    ${r.extra.length?`<div class="sec">Referencias</div><table>${r.extra.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${b}</td></tr>`).join('')}</table>`:''}`;
+  const P=precio(r.unit,m),min=r.unit*(1+IVA);
+  $('#'+k+'-mval').textContent=m+'%';const rg=$('#v-'+k+' [data-range]');if(rg&&+rg.value!==m)rg.value=m;
+  document.querySelectorAll('#'+k+'-chips .chip').forEach(c=>c.classList.toggle('on',+c.dataset.m===m));
+  $('#'+k+'-price').innerHTML=`    <div class="kv">
+      <div><small>Costo unitario</small><b>${fmt(r.unit)}</b></div>
+      <div><small>Precio neto</small><b>${fmt(P.neto)}</b></div>
+      <div><small>IVA 19%</small><b>${fmt(P.iva)}</b></div>
+      <div class="big"><small>Precio final c/IVA</small><b>${fmt(P.final)}</b></div>
+      <div><small>Utilidad por unidad</small><b class="${P.util>=0?'green':'red'}">${fmt(P.util)}</b></div>
+      <div><small>Utilidad total (${q})</small><b class="${P.util>=0?'green':'red'}">${fmt(P.util*q)}</b></div>
+      <div><small>Margen real s/venta</small><b>${pct(P.margen)}</b></div>
+      <div><small>Recargo sobre costo</small><b>${pct(P.recargo)}</b></div>
+      <div><small>Precio mínimo sin pérdida (c/IVA)</small><b class="red">${fmt(min)}</b></div>
+      <div><small>Total del pedido c/IVA</small><b>${fmt(P.final*q)}</b></div>
+    </div>`;
+  const tar=[...(p.tarifas||[])].sort((a,b)=>num(a.desde)-num(b.desde));
+  const vig=tar.filter(t=>num(t.desde)<=q).pop();
+  $('#'+k+'-tar').innerHTML=`<h2>Tarifas por cantidad<button class="btn sm ghost" data-act="addtar" data-k="${k}">+ Tramo</button></h2>
+    <p class="note">Precios con IVA incluido. El margen se calcula con el costo real actual.</p>
+    <div class="tw"><table><tr><th>Desde</th><th>Precio c/IVA</th><th class="hn">Neto</th><th>Utilidad u.</th><th>Margen</th><th></th></tr>
+    ${(p.tarifas||[]).map((t,i)=>{const d=deFinal(num(t.precio),r.unit),cl=d.margen<0?'red':d.margen<m-0.05?'magt':'green';
+      return `<tr class="${t===vig?'cur':''}"><td><input data-tar="${k}" data-i="${i}" data-k="desde" type="number" min="1" value="${esc(t.desde)}" style="width:54px"></td>
+      <td><input data-tar="${k}" data-i="${i}" data-k="precio" type="number" min="0" value="${esc(t.precio)}" style="width:92px"></td>
+      <td class="hn">${fmt(d.neto)}</td>${r.unit>0?`<td class="${cl}">${fmt(d.util)}${r.pend.length?'*':''}</td><td class="${cl}"><b>${pct(d.margen)}${r.pend.length?'*':''}</b></td>`:'<td class="pendc">—</td><td class="pendc">—</td>'}
+      <td><button class="btn sm danger" data-act="deltar" data-k="${k}" data-i="${i}">×</button></td></tr>`}).join('')||'<tr><td colspan="6" class="note">Sin tramos.</td></tr>'}
+    </table></div>
+    ${vig?`<p class="note">Para <b>${q} u</b> aplica el tramo desde ${vig.desde}: ${fmt(num(vig.precio))} c/u → total ${fmt(num(vig.precio)*q)} c/IVA.</p>`:''}
+    ${r.pend.length?'<p class="note pendc" style="color:var(--amber)">* No confiable: faltan datos de costo (el margen real es menor).</p>':''}<p class="note"><span class="magt">■</span> bajo el margen elegido (${m}%) · <span class="red">■</span> con pérdida</p>`;
+}
+
+/* ================= INSUMOS ================= */
+function renderIns(){
+  $('#v-ins').innerHTML=`<div class="card"><h2>Insumos<button class="btn sm ghost" data-act="addins">+ Insumo</button></h2>
+    <p class="note">Ingresa el precio tal como lo pagas (con IVA y flete). El costo unitario se calcula ${S.ivaCredito?'<b>neto</b> (sin IVA, porque lo recuperas como crédito fiscal)':'<b>con IVA</b>'}. Al cambiar un precio, el anterior queda en el historial.</p>
+    ${S.insumos.map((i,x)=>{const c=insCosto(i);return `<div class="ins"><div class="grid">
+      <label>Nombre<input data-ins="${x}" data-k="nombre" type="text" value="${esc(i.nombre)}"></label>
+      <label>Formato de compra<input data-ins="${x}" data-k="formato" type="text" value="${esc(i.formato)}" placeholder="Ej. rollo, bolsa"></label>
+      <label class="${isN(i.precio)?'':'pend'}">Precio de compra ($)<input data-ins="${x}" data-k="precio" type="number" min="0" value="${esc(i.precio)}">
+        <span class="chk"><input type="checkbox" data-ins="${x}" data-k="conIVA" ${i.conIVA?'checked':''}> con IVA</span></label>
+      <label class="${isN(i.cant)?'':'pend'}">Cantidad que trae<input data-ins="${x}" data-k="cant" type="number" min="0" step="any" value="${esc(i.cant)}"></label>
+      <label>Unidad<select data-ins="${x}" data-k="unidad">${Object.entries(UN).map(([u,n])=>`<option value="${u}" ${u===i.unidad?'selected':''}>${n}</option>`).join('')}</select></label>
+      ${i.unidad==='m'?`<label>Ancho del rollo (cm)<input data-ins="${x}" data-k="ancho" type="number" min="0" value="${esc(i.ancho)}"></label>`:''}
+      <label>Proveedor<input data-ins="${x}" data-k="proveedor" type="text" value="${esc(i.proveedor)}" placeholder="opcional"></label>
+      <label>Actualizado<input data-ins="${x}" data-k="fecha" type="date" value="${esc(i.fecha)}"></label></div>
+      <div class="row" style="justify-content:space-between;margin-top:8px"><span class="uc">${c==null?'<span class="red">Faltan datos</span>':`${fmt1(c)} por ${UN[i.unidad]}${i.unidad==='m'&&N(i.ancho)?` · ${fmt1(c/(N(i.ancho)/100))} por m²`:''}`}</span>
+      <button class="btn sm danger" data-act="delins" data-i="${x}">Eliminar</button></div>
+      ${i.hist&&i.hist.length?`<div class="hist">Precios anteriores: ${i.hist.slice(-5).reverse().map(h=>`${fmt(h.precio)} (${h.fecha||'s/f'})`).join(' · ')}</div>`:''}
+    </div>`}).join('')}</div>`;
+}
+
+/* ================= AJUSTES ================= */
+function renderAj(){
+  $('#v-aj').innerHTML=`<div class="card"><h2>Ajustes</h2>
+    <label class="chk" style="font-size:14px;color:var(--ink)"><input type="checkbox" data-f="ivaCredito" ${S.ivaCredito?'checked':''}> El IVA de mis compras es recuperable (compro con factura)</label>
+    <p class="note">Activado: a los insumos marcados "con IVA" se les descuenta el 19% para obtener el costo real, porque ese IVA se recupera como crédito fiscal en el F29. Así el IVA no se cobra dos veces. Desactívalo si compras con boleta.</p>
+    <label style="margin-top:14px;max-width:320px">Redondeo del precio final c/IVA<select data-f="redondeo">
+      ${[['0','Sin redondeo'],['10','Subir a múltiplo de $10'],['100','Subir a múltiplo de $100'],['500','Subir a múltiplo de $500'],['1000','Subir a múltiplo de $1.000'],['990','Terminar en $990']].map(([v,t])=>`<option value="${v}" ${S.redondeo===v?'selected':''}>${t}</option>`).join('')}</select></label>
+    <div class="sec">Cómo calcula</div>
+    <p class="note">Margen sobre la venta: precio neto = costo ÷ (1 − margen). Ej.: costo $10.083 con 50% → neto $20.166 → c/IVA $23.998. El "recargo sobre costo" equivalente aparece al lado (50% de margen = 100% de recargo).</p>
+    <div class="row" style="margin-top:14px"><button class="btn danger sm" data-act="reset">Restaurar valores del documento</button></div></div>`;
+}
+
+/* ================= SUPABASE ================= */
+const SB_URL='https://gappwzovrvedtetrhizb.supabase.co',SB_KEY='sb_publishable_VWAHi4tdiQO02T1idV1BGA_emxdOKkD',CFG_ID='kuf_v3';
+const SBH={apikey:SB_KEY,...(SB_KEY.startsWith('eyJ')?{Authorization:'Bearer '+SB_KEY}:{}),'Content-Type':'application/json'};
+async function sb(path,o={}){const r=await fetch(SB_URL+'/rest/v1/'+path,{...o,headers:{...SBH,...(o.headers||{})}});if(!r.ok)throw new Error(await r.text());const t=await r.text();return t?JSON.parse(t):null}
+let online=false,cfgTimer;
+function setSync(c,t){const e=$('#sync');e.className='sync '+c;e.textContent=t}
+async function cargarNube(){
+  try{const rows=await sb('calc_config?id=eq.'+CFG_ID+'&select=data');online=true;
+    const d=rows&&rows[0]&&rows[0].data;
+    if(d&&d.v===3){S=d;const r=S.rev;migrar();save();if(r!==S.rev)await subir()}else await subir();
+    setSync('ok','● En la nube');
+  }catch(e){online=false;setSync('off','● Solo este dispositivo');console.warn('Supabase:',e.message)}
+  render();
+}
+function guardar(){save();clearTimeout(cfgTimer);cfgTimer=setTimeout(subir,800)}
+async function subir(){if(!online)return;try{await sb('calc_config',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({id:CFG_ID,data:S,updated_at:new Date().toISOString()})});setSync('ok','● En la nube')}catch(e){setSync('off','● Error al sincronizar')}}
+
+/* ================= COTIZADOR / HISTORIAL ================= */
+const COT_URL=location.hostname.endsWith('github.io')?'StampaoKuf_Cotizador.html':'https://kufstampao.github.io/kuf.app/StampaoKuf_Cotizador.html';
+function linkCot(k,p,q,neto){const cli=$('#'+k+'-cli')?.value||'';return COT_URL+'#calc='+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify({c:cli,i:[{n:p.nombre,q,p:Math.round(neto)}]})))))}
+async function guardarHist(k){
+  const M=S[k],p=M.productos.find(x=>x.id===M.sel),q=Math.max(1,num(M.cant)),r=MOD[k].calc(p,q),P=precio(r.unit,num(M.margen));
+  const cli=$('#'+k+'-cli').value||'';
+  const data={modulo:MOD[k].t,producto:p.nombre,cantidad:q,costoU:Math.round(r.unit),netoU:Math.round(P.neto),finalU:Math.round(P.final),
+    utilidad:Math.round(P.util*q),pendientes:r.pend,desglose:r.it.map(([n,v])=>[n,Math.round(v)])};
+  const row={cliente:cli,nombre:p.nombre,margen:num(M.margen),total:Math.round(P.final*q),data,updated_at:new Date().toISOString()};
+  if(online){try{await sb('calc_trabajos',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(row)});return toast('Guardado en el historial')}catch(e){}}
+  const h=ls(JKEY)||[];h.unshift({...row,id:uid(),local:true});ls(JKEY,h.slice(0,100));toast('Guardado en este dispositivo');
+}
+let histCache=[];
+async function renderHist(){
+  let rows=[],nube=false;
+  if(online){try{rows=(await sb('calc_trabajos?select=id,cliente,nombre,margen,total,data,updated_at&order=updated_at.desc&limit=150')).filter(r=>r.data&&r.data.modulo);nube=true}catch(e){}}
+  rows=rows.concat(ls(JKEY)||[]);histCache=rows;
+  $('#histNote').textContent=nube?'Guardado en la nube: se ve en todos tus dispositivos.':'Sin conexión: solo cálculos de este dispositivo.';
+  $('#histList').innerHTML=rows.length?rows.map(r=>{const d=r.data;return `<div class="saved"><div><b>${esc(d.producto)}</b> · ${d.cantidad} u <span class="pill">${esc(d.modulo)}</span>${d.pendientes&&d.pendientes.length?' <span class="pill warn">con pendientes</span>':''}${r.local?' <span class="pill">local</span>':''}
+    <div class="note">${new Date(r.updated_at).toLocaleDateString('es-CL')}${r.cliente?' · '+esc(r.cliente):''} · costo ${fmt(d.costoU)} · venta ${fmt(d.finalU)} c/IVA · margen ${r.margen}% · total ${fmt(r.total)} · utilidad ${fmt(d.utilidad)}</div></div>
+    <button class="btn sm danger" data-act="delhist" data-id="${r.id}">×</button></div>`}).join(''):'<p class="note">Aún no hay cálculos guardados.</p>';
+}
+
+/* ================= EVENTOS ================= */
+function setPath(path,v){
+  const [k,a,b]=path.split('.');
+  if(a==='p'){const M=S[k];M.productos.find(x=>x.id===M.sel)[b]=v}
+  else if(a!==undefined)S[k][a]=v; else S[k]=v;
+}
+document.body.addEventListener('input',e=>{
+  const t=e.target,d=t.dataset;
+  if(d.f){const v=t.type==='checkbox'?t.checked:t.value;setPath(d.f,d.f.endsWith('margen')?+v:v);guardar();
+    const k=d.f.split('.')[0];
+    if(MOD[k]){if(t.type==='checkbox'||t.tagName==='SELECT'||d.range!==undefined||d.f.endsWith('.nombre')){if(d.range!==undefined||d.f.endsWith('.nombre'))updMod(k);else renderMod(k)}else{updMod(k);const lb=t.closest('label');if(lb&&t.placeholder==='sin dato'){const pe=!isN(t.value);lb.classList.toggle('pend',pe);const tg=lb.querySelector('.tag');if(tg)tg.style.display=pe?'':'none'}}}
+    else render();return}
+  if(d.tar){const tar=S[d.tar].productos.find(x=>x.id===S[d.tar].sel).tarifas[+d.i];tar[d.k]=t.value;guardar();
+    return}
+  if(d.ins!==undefined){const i=S.insumos[+d.ins];
+    if(d.k==='precio'){if(t._old===undefined){t._old=i.precio;t._oldF=i.fecha}}
+    i[d.k]=t.type==='checkbox'?t.checked:t.value;guardar();
+    if(t.type==='checkbox'||t.tagName==='SELECT')renderIns();return}
+});
+document.body.addEventListener('change',e=>{
+  const t=e.target,d=t.dataset;
+  if(d.ins!==undefined&&d.k==='precio'&&t._old!==undefined){const i=S.insumos[+d.ins];
+    if(String(t._old)!==String(i.precio)&&isN(t._old)){(i.hist=i.hist||[]).push({precio:N(t._old),fecha:t._oldF});i.fecha=HOY();toast('Precio actualizado; el anterior quedó en el historial')}
+    delete t._old;guardar();renderIns()}
+  if(d.ins!==undefined&&d.k!=='precio')renderIns();
+  if(d.tar)updMod(d.tar);
+});
+document.body.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-act]');if(!t)return;const d=t.dataset,k=d.k;
+  const M=k&&S[k];
+  if(d.act==='marg'){M.margen=+d.m;guardar();updMod(k)}
+  if(d.act==='newprod'){const id=uid();
+    M.productos.push(k==='sub'?{id,nombre:'Nuevo producto',tela:S.insumos.find(i=>i.unidad==='m')?.id||'',consumo:'',merma:'',impresion:'',impIVA:true,confeccion:'',confIVA:false,mo:'',moIVA:false,luz:'',luzIVA:true,tarifas:[],notas:''}
+      :{id,nombre:'Nuevo producto',ancho:'',alto:'',prenda:'',estampados:1,extra:'',tarifas:[],notas:''});
+    M.sel=id;guardar();renderMod(k);toast('Producto creado: completa sus parámetros')}
+  if(d.act==='delprod'){if(M.productos.length<2)return toast('Debe quedar al menos un producto');
+    if(!t.dataset.ok){t.dataset.ok=1;t.textContent='¿Seguro? Toca otra vez';setTimeout(()=>{delete t.dataset.ok;t.textContent='Eliminar producto'},3000);return}
+    M.productos=M.productos.filter(x=>x.id!==M.sel);M.sel=M.productos[0].id;guardar();renderMod(k)}
+  if(d.act==='addtar'){const p=M.productos.find(x=>x.id===M.sel);(p.tarifas=p.tarifas||[]).push({desde:'',precio:''});guardar();updMod(k)}
+  if(d.act==='deltar'){M.productos.find(x=>x.id===M.sel).tarifas.splice(+d.i,1);guardar();updMod(k)}
+  if(d.act==='hist')guardarHist(k);
+  if(d.act==='cot'){const p=M.productos.find(x=>x.id===M.sel),q=Math.max(1,num(M.cant)),r=MOD[k].calc(p,q);t.href=linkCot(k,p,q,precio(r.unit,num(M.margen)).neto)}
+  if(d.act==='addins'){S.insumos.push({id:uid(),nombre:'Nuevo insumo',formato:'',precio:'',cant:'',unidad:'u',ancho:'',conIVA:true,proveedor:'',fecha:HOY(),hist:[]});guardar();renderIns()}
+  if(d.act==='delins'){const i=S.insumos[+d.i],used=JSON.stringify([S.sub,S.dtf]).includes('"'+i.id+'"');
+    if(!t.dataset.ok){t.dataset.ok=1;t.textContent=used?'Está en uso. ¿Eliminar?':'¿Seguro?';setTimeout(()=>{delete t.dataset.ok;t.textContent='Eliminar'},3000);return}
+    S.insumos.splice(+d.i,1);guardar();renderIns()}
+  if(d.act==='reset'){if(!t.dataset.ok){t.dataset.ok=1;t.textContent='Se pierden tus cambios. Toca otra vez';setTimeout(()=>{delete t.dataset.ok;t.textContent='Restaurar valores del documento'},3000);return}
+    S=clone(DEF);guardar();render();toast('Valores del documento restaurados')}
+  if(d.act==='delhist'){const r=histCache.find(x=>x.id===d.id);if(!r)return;
+    try{if(r.local)ls(JKEY,(ls(JKEY)||[]).filter(x=>x.id!==r.id));else await sb('calc_trabajos?id=eq.'+r.id,{method:'DELETE'});renderHist()}catch(err){toast('No se pudo eliminar')}}
+});
+document.body.addEventListener('change',e=>{const t=e.target;if(t.dataset.act==='selprod'){S[t.dataset.k].sel=t.value;guardar();renderMod(t.dataset.k)}});
+
+/* ================= TABS ================= */
+let vista='sub';
+function render(){if(MOD[vista])renderMod(vista);if(vista==='ins')renderIns();if(vista==='aj')renderAj();if(vista==='hist')renderHist()}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{vista=b.dataset.v;
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+vista));render();window.scrollTo(0,0)});
+render();cargarNube();
+</script>
+</body>
+</html>

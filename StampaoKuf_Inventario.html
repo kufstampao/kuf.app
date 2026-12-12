@@ -1,6 +1,33 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script>
+/* Acceso: clave única para las páginas internas de KUF (se guarda en este dispositivo) */
+(function(){
+var H='df6d3446c5f9c8a28745d45dbbb01f88818020724b2db534cb05151f9086b6b2';
+try{if(localStorage.getItem('kuf_acceso')===H)return}catch(e){}
+var st=document.createElement('style');
+st.textContent='html.kufl body>*:not(#kufgate){display:none!important}#kufgate{position:fixed;inset:0;background:#2e2a74;display:flex;align-items:center;justify-content:center;padding:20px;z-index:2147483647;font-family:Ubuntu,system-ui,sans-serif}#kufgate form{background:#fff;color:#1b1a35;border-radius:14px;padding:24px;width:100%;max-width:340px;box-shadow:0 8px 30px rgba(0,0,0,.35);display:block}#kufgate h1{margin:0 0 4px;font-size:20px;color:#2e2a74}#kufgate p{margin:0 0 14px;font-size:14px;color:#67668a}#kufgate input{width:100%;font:inherit;padding:12px;border:1px solid #dedcec;border-radius:10px;margin-bottom:10px;color:#1b1a35;background:#fff}#kufgate button{width:100%;font:inherit;font-weight:700;padding:12px;border:0;border-radius:10px;background:#e61e56;color:#fff;cursor:pointer}#kufgate .e{color:#d92d20;font-size:13px;min-height:18px;margin-bottom:8px}';
+document.head.appendChild(st);
+document.documentElement.classList.add('kufl');
+async function sha(t){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}
+function montar(){
+var g=document.createElement('div');g.id='kufgate';
+g.innerHTML='<form><h1>KUF Personalización Textil</h1><p>Ingresa la clave de acceso.</p><input type="password" id="kufpw" placeholder="Clave" autocomplete="current-password" autofocus><div class="e" id="kufer"></div><button type="submit">Entrar</button></form>';
+document.body.appendChild(g);
+g.querySelector('form').addEventListener('submit',async function(e){
+e.preventDefault();
+var v=document.getElementById('kufpw').value.trim();
+try{
+if(await sha(v)===H){try{localStorage.setItem('kuf_acceso',H)}catch(x){}document.documentElement.classList.remove('kufl');g.remove()}
+else{document.getElementById('kufer').textContent='Clave incorrecta.';document.getElementById('kufpw').select()}
+}catch(x){document.getElementById('kufer').textContent='Abre esta página desde su dirección https.'}
+});
+}
+if(document.body)montar();else document.addEventListener('DOMContentLoaded',montar);
+})();
+</script>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>StampaoKuf · Inventario</title>

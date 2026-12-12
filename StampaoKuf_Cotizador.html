@@ -1,6 +1,33 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script>
+/* Acceso: clave única para las páginas internas de KUF (se guarda en este dispositivo) */
+(function(){
+var H='df6d3446c5f9c8a28745d45dbbb01f88818020724b2db534cb05151f9086b6b2';
+try{if(localStorage.getItem('kuf_acceso')===H)return}catch(e){}
+var st=document.createElement('style');
+st.textContent='html.kufl body>*:not(#kufgate){display:none!important}#kufgate{position:fixed;inset:0;background:#2e2a74;display:flex;align-items:center;justify-content:center;padding:20px;z-index:2147483647;font-family:Ubuntu,system-ui,sans-serif}#kufgate form{background:#fff;color:#1b1a35;border-radius:14px;padding:24px;width:100%;max-width:340px;box-shadow:0 8px 30px rgba(0,0,0,.35);display:block}#kufgate h1{margin:0 0 4px;font-size:20px;color:#2e2a74}#kufgate p{margin:0 0 14px;font-size:14px;color:#67668a}#kufgate input{width:100%;font:inherit;padding:12px;border:1px solid #dedcec;border-radius:10px;margin-bottom:10px;color:#1b1a35;background:#fff}#kufgate button{width:100%;font:inherit;font-weight:700;padding:12px;border:0;border-radius:10px;background:#e61e56;color:#fff;cursor:pointer}#kufgate .e{color:#d92d20;font-size:13px;min-height:18px;margin-bottom:8px}';
+document.head.appendChild(st);
+document.documentElement.classList.add('kufl');
+async function sha(t){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}
+function montar(){
+var g=document.createElement('div');g.id='kufgate';
+g.innerHTML='<form><h1>KUF Personalización Textil</h1><p>Ingresa la clave de acceso.</p><input type="password" id="kufpw" placeholder="Clave" autocomplete="current-password" autofocus><div class="e" id="kufer"></div><button type="submit">Entrar</button></form>';
+document.body.appendChild(g);
+g.querySelector('form').addEventListener('submit',async function(e){
+e.preventDefault();
+var v=document.getElementById('kufpw').value.trim();
+try{
+if(await sha(v)===H){try{localStorage.setItem('kuf_acceso',H)}catch(x){}document.documentElement.classList.remove('kufl');g.remove()}
+else{document.getElementById('kufer').textContent='Clave incorrecta.';document.getElementById('kufpw').select()}
+}catch(x){document.getElementById('kufer').textContent='Abre esta página desde su dirección https.'}
+});
+}
+if(document.body)montar();else document.addEventListener('DOMContentLoaded',montar);
+})();
+</script>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cotizador — KUF Personalización Textil</title>
@@ -145,6 +172,37 @@ table.prod input.libre{border-color:var(--pink);background:#fff8fa}
  
   .sec,.totw,.igrid,.banco,.ph,.pc{page-break-inside:avoid}
 }
+
+/* ===== Mejoras: descuento por ítem, ajuste de total, detalle y condiciones ocultables ===== */
+.old{color:#999;font-weight:400;font-size:.72rem;text-decoration:line-through}
+.dsc{display:flex;gap:4px;align-items:center}
+.dsc select{max-width:58px !important;padding:.35rem .25rem !important}
+.cdisc{white-space:nowrap}
+.icard h4{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hidechk{font-family:"Inter",sans-serif;font-size:.62rem;font-weight:600;letter-spacing:0;text-transform:none;color:var(--navy);display:flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap}
+.icard.off{opacity:.45}
+.icard textarea{overflow:hidden}
+.plazo{display:flex;gap:6px;margin-bottom:6px}
+.plazo input,.plazo select{border:1.5px solid #d0d0ea;border-radius:7px;padding:.3rem .5rem;font-family:"Inter",sans-serif;font-size:.8rem;background:#fff;outline:none}
+.plazo input{width:70px}
+.pvb{display:none}
+.ovr-hint{font-size:.7rem;color:var(--muted);margin-top:.35rem}
+@media print{
+  .icard.off{display:none !important}
+  .icard textarea{display:none !important}
+  .pvb{display:block !important;white-space:pre-wrap;font-size:9pt;line-height:1.4;color:#333 !important}
+  #detwrap.emptydet,#cond-wrap.allhidden{display:none !important}
+  .dsc input,.dsc select{display:none !important}
+  table.prod:not(.hasdisc) .cdisc{display:none !important}
+  table.prod input[id^=sdesc]{display:none !important}
+  .old{color:#888 !important;font-size:8pt}
+  .icard h4{display:block}
+  .tblw{overflow:visible !important}
+  table.prod{min-width:0 !important}
+  table.prod thead th{padding:8px 6px !important;font-size:7.5pt !important;letter-spacing:.03em !important;white-space:normal !important}
+  table.prod td{padding:6px 6px !important}
+  .sec{break-after:avoid;page-break-after:avoid}
+}
 @media(max-width:600px){
   .g3{grid-template-columns:1fr}
   .s2,.s3{grid-column:span 1}
@@ -215,6 +273,7 @@ table.prod input.libre{border-color:var(--pink);background:#fff8fa}
       <th>Zonas</th>
       <th>Valor unitario neto</th>
       <th>Cantidad</th>
+      <th class="cdisc">Dscto. &iacute;tem</th>
       <th class="r">Subtotal neto</th>
       <th class="c np">Eliminar</th>
     </tr></thead>
@@ -230,9 +289,11 @@ table.prod input.libre{border-color:var(--pink);background:#fff8fa}
 <div class="totw">
   <div class="totbox">
     <div class="trow"><span>Subtotal neto</span><span id="tsubtotal">$0</span></div>
-    <div class="trow" id="desc-row" style="display:none"><span id="desc-label">Descuento</span><span id="tdesc" style="color:var(--pink)">-$0</span></div>
+    <div class="trow" id="ditem-row" style="display:none"><span>Descuento por &iacute;tems</span><span id="tditem" style="color:var(--pink)">-$0</span></div>
+    <div class="trow" id="desc-row" style="display:none"><span id="desc-label">Descuento total</span><span id="tdesc" style="color:var(--pink)">-$0</span></div>
     <div class="trow"><span>Valor neto</span><span id="tneto">$0</span></div>
     <div class="trow"><span>IVA (19%)</span><span id="tiva">$0</span></div>
+    <div class="trow" id="ajuste-row" style="display:none"><span>Ajuste por redondeo</span><span id="tajuste">$0</span></div>
     <div class="trow grand"><span>Total c/IVA</span><span id="ttotal">$0</span></div>
   </div>
 </div>
@@ -257,18 +318,44 @@ table.prod input.libre{border-color:var(--pink);background:#fff8fa}
   </div>
 </div>
  
+<div class="desc-wrap np">
+  <div class="desc-box">
+    <div class="desc-title">Ajustar total final (c/IVA)</div>
+    <div class="desc-controls">
+      <div class="desc-input-wrap">
+        <input type="number" id="ovr-val" min="0" step="1" placeholder="Total calculado" oninput="calc()" style="width:160px">
+      </div>
+      <div class="desc-type">
+        <button class="dtype-btn" onclick="redondear(100)">Redondear $100</button>
+        <button class="dtype-btn" onclick="redondear(1000)">Redondear $1.000</button>
+      </div>
+      <button class="desc-clear" onclick="quitarAjuste()" title="Quitar ajuste">&#10005;</button>
+    </div>
+  </div>
+  <div class="ovr-hint">Escribe el total que quieres cobrar. Se agrega una l&iacute;nea &ldquo;Ajuste por redondeo&rdquo; y el total final queda exacto.</div>
+</div>
+
+<div id="detwrap">
+<div class="sec">Detalle / observaciones</div>
+<div class="icard" style="margin-bottom:1.1rem"><h4><span>Texto libre (opcional, solo se imprime si lo escribes)</span></h4>
+  <textarea id="detalle" rows="3" placeholder="Ej: Incluye muestra digital, bordado en pecho izquierdo, entrega en oficina..."></textarea></div>
+</div>
+
+<div id="cond-wrap">
 <div class="sec">Condiciones</div>
-<div class="igrid">
-  <div class="icard"><h4>Estampados incluidos</h4>
+<div class="igrid" id="cond-grid">
+  <div class="icard"><h4><span>Estampados incluidos</span><label class="hidechk np"><input type="checkbox" checked onchange="togCond(this)"> Mostrar en PDF</label></h4>
     <textarea rows="2">Emblema o logo en el pecho | Estampado completo en la espalda | Inclusi&oacute;n nombre personalizado</textarea></div>
-  <div class="icard"><h4>Proceso de producci&oacute;n</h4>
+  <div class="icard"><h4><span>Proceso de producci&oacute;n</span><label class="hidechk np"><input type="checkbox" checked onchange="togCond(this)"> Mostrar en PDF</label></h4>
     <textarea rows="2">Se elabora una muestra digital para aprobaci&oacute;n del cliente. Una vez aprobado, se inicia la confecci&oacute;n.</textarea></div>
-  <div class="icard"><h4>Plazo de entrega</h4>
-    <textarea rows="2">15 d&iacute;as h&aacute;biles desde la confirmaci&oacute;n del abono o pago inicial.</textarea></div>
-  <div class="icard"><h4>Forma de pago</h4>
+  <div class="icard"><h4><span>Plazo de entrega</span><label class="hidechk np"><input type="checkbox" checked onchange="togCond(this)"> Mostrar en PDF</label></h4>
+    <div class="plazo np"><input type="number" id="pl-n" min="1" value="15" oninput="plazo()"><select id="pl-t" onchange="plazo()"><option value="h&aacute;biles">d&iacute;as h&aacute;biles</option><option value="corridos">d&iacute;as corridos</option></select></div>
+    <textarea id="t-plazo" rows="2">15 d&iacute;as h&aacute;biles desde la confirmaci&oacute;n del abono o pago inicial.</textarea></div>
+  <div class="icard"><h4><span>Forma de pago</span><label class="hidechk np"><input type="checkbox" checked onchange="togCond(this)"> Mostrar en PDF</label></h4>
     <textarea rows="2">Transferencia bancaria. Se solicita abono del 50% para iniciar el proyecto.</textarea></div>
 </div>
- 
+</div>
+
 <div class="sec">Datos de transferencia</div>
 <div class="banco">
   <strong>Banco de Chile</strong> &middot; Cuenta Vista &nbsp;|&nbsp;
@@ -293,7 +380,8 @@ table.prod input.libre{border-color:var(--pink);background:#fff8fa}
       <tr><td>Polera Tubular</td><td>$11.765</td><td>$15.126</td><td>$18.487</td></tr>
       <tr><td>Polera Deportiva (Sublimada)</td><td>$20.160</td><td>&mdash;</td><td>&mdash;</td></tr>
       <tr><td>Jogger</td><td>$13.445</td><td>$16.807</td><td>$20.168</td></tr>
-      <tr><td>Jockey</td><td>$11.765</td><td>&mdash;</td><td>&mdash;</td></tr>
+      <tr><td>Jockey Gabardina (IVA incl. $14.000)</td><td>$11.765</td><td>&mdash;</td><td>&mdash;</td></tr>
+      <tr><td>Jockey Poli&eacute;ster (IVA incl. $7.000)</td><td>$5.882</td><td>&mdash;</td><td>&mdash;</td></tr>
       <tr><td>Solo Estampado</td><td>$8.403</td><td>$11.765</td><td>$15.126</td></tr>
       <tr><td>Bandana Sublimada</td><td>$5.882</td><td>&mdash;</td><td>&mdash;</td></tr>
       <tr style="background:#f0f0fa"><td colspan="4" style="font-family:Montserrat,sans-serif;font-size:.6rem;font-weight:800;text-transform:uppercase;color:#2b2d7e;padding:.4rem .85rem;letter-spacing:.08em">Accesorios &mdash; valores netos</td></tr>
@@ -329,7 +417,8 @@ const P={
   "Polera Tubular":                                        [11765,15126,18487],
   "Polera Deportiva (Sublimada)":                          [20160,null,null],
   "Jogger":                                                 [13445,16807,20168],
-  "Jockey":                                                 [11765,null,null],
+  "Jockey Gabardina": [11765,null,null],
+  "Jockey Poliester": [5882,null,null],
   "Solo Estampado":                                         [8403,11765,15126],
   "Bandana Sublimada":                                      [5882,null,null],
   "-- Accesorios --":                                      [null,null,null],
@@ -358,6 +447,7 @@ const LABELS={
   "-- Accesorios --":"— Accesorios —",
   "-- Diseno --":"— Diseño —",
   "-- Otros --":"— Otros —",
+  "Jockey Poliester":"Jockey Poliéster",
   "Personalizado":"Personalizado (escribir nombre)",
   "Otro":"Otro (especificar)"
 };
@@ -397,6 +487,7 @@ function addRow(p="Poleron Canguro",z=1,c=0){
     <td><select id="sz${id}" onchange="ozon(${id})" style="max-width:115px"${sinZ?" disabled":""}>${bz(p,z)}</select><span class="print-val" id="pzv${id}"></span></td>
     <td><input type="number" id="sv${id}" value="${pr||""}" min="0" step="500" onchange="calc()" style="max-width:115px" placeholder="0"></td>
     <td><input type="number" id="sc${id}" value="${c}" min="0" step="1" onchange="calc()" style="max-width:75px"></td>
+    <td class="cdisc"><div class="dsc"><input type="number" id="sd${id}" min="0" step="1" placeholder="0" oninput="calc()" onchange="calc()" style="max-width:80px"><select id="st${id}" onchange="calc()"><option value="pct">%</option><option value="monto">$</option></select><span class="print-val" id="pdv${id}"></span></div></td>
     <td class="r" id="ss${id}">$0</td>
     <td class="c np"><button class="btndel" onclick="delRow(${id})">
       <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
@@ -449,38 +540,75 @@ function setTipo(t){
   calc();
 }
 function clearDesc(){document.getElementById("desc-val").value="";calc();}
+let lastBase=0;
 function calc(){
-  let subtotal=0;
+  let gross=0,ditems=0,any=false;
   document.querySelectorAll("#filas tr").forEach(tr=>{
     const id=tr.dataset.uid;
     const v=parseFloat(document.getElementById("sv"+id)?.value)||0;
     const c=parseFloat(document.getElementById("sc"+id)?.value)||0;
-    const s=v*c;subtotal+=s;
+    const dv=parseFloat(document.getElementById("sd"+id)?.value)||0;
+    const dt=document.getElementById("st"+id)?.value||"pct";
+    const line=v*c;
+    let d=0;
+    if(dv>0&&line>0)d=dt==="pct"?line*Math.min(dv,100)/100:Math.min(dv,line);
+    gross+=line;ditems+=d;if(d>0)any=true;
     const td=document.getElementById("ss"+id);
-    if(td)td.textContent=fmt(s);
+    if(td)td.innerHTML=d>0?`<span class="old">${fmt(line)}</span><br>${fmt(line-d)}`:fmt(line);
     c===0?tr.classList.add("erow"):tr.classList.remove("erow");
   });
-  document.getElementById("tsubtotal").textContent=fmt(subtotal);
+  document.querySelector("table.prod").classList.toggle("hasdisc",any);
+  document.getElementById("tsubtotal").textContent=fmt(gross);
+  const dir=document.getElementById("ditem-row");
+  if(ditems>0){dir.style.display="flex";document.getElementById("tditem").textContent="-"+fmt(ditems);}else dir.style.display="none";
+  const sub=gross-ditems;
   const dval=parseFloat(document.getElementById("desc-val")?.value)||0;
   let descMonto=0;
   if(dval>0){
-    if(tipoDesc==="pct")descMonto=subtotal*(Math.min(dval,100)/100);
-    else descMonto=Math.min(dval,subtotal);
+    if(tipoDesc==="pct")descMonto=sub*(Math.min(dval,100)/100);
+    else descMonto=Math.min(dval,sub);
   }
   const descRow=document.getElementById("desc-row");
   if(descMonto>0){
     descRow.style.display="flex";
-    document.getElementById("desc-label").textContent=tipoDesc==="pct"?`Descuento (${dval}%)`:"Descuento";
+    document.getElementById("desc-label").textContent=tipoDesc==="pct"?`Descuento total (${dval}%)`:"Descuento total";
     document.getElementById("tdesc").textContent="-"+fmt(descMonto);
   } else {
     descRow.style.display="none";
   }
-  const neto=subtotal-descMonto;
-  const iva=neto*0.19;
-  document.getElementById("tneto").textContent=fmt(neto);
-  document.getElementById("tiva").textContent=fmt(iva);
-  document.getElementById("ttotal").textContent=fmt(neto+iva);
+  const neto=sub-descMonto;
+  const netoR=Math.round(neto),ivaR=Math.round(neto*0.19);
+  const base=netoR+ivaR;lastBase=base;
+  const ov=Math.round(parseFloat(document.getElementById("ovr-val")?.value)||0);
+  const total=ov>0?ov:base;
+  const ajuste=total-base;
+  document.getElementById("tneto").textContent=fmt(netoR);
+  document.getElementById("tiva").textContent=fmt(ivaR);
+  const ar=document.getElementById("ajuste-row");
+  if(ajuste!==0){ar.style.display="flex";document.getElementById("tajuste").textContent=(ajuste>0?"+":"-")+fmt(Math.abs(ajuste));}
+  else ar.style.display="none";
+  document.getElementById("ttotal").textContent=fmt(total);
+  const oi=document.getElementById("ovr-val");if(oi)oi.placeholder=base>0?"Calculado: "+fmt(base):"Total calculado";
 }
+function redondear(step){
+  calc();
+  if(lastBase<=0)return;
+  document.getElementById("ovr-val").value=Math.round(lastBase/step)*step;
+  calc();
+}
+function quitarAjuste(){document.getElementById("ovr-val").value="";calc();}
+function togCond(cb){
+  cb.closest(".icard").classList.toggle("off",!cb.checked);
+  const todas=[...document.querySelectorAll("#cond-grid .icard")].every(c=>c.classList.contains("off"));
+  document.getElementById("cond-wrap").classList.toggle("allhidden",todas);
+}
+function plazo(){
+  const n=parseInt(document.getElementById("pl-n").value)||0,t=document.getElementById("pl-t").value;
+  const ta=document.getElementById("t-plazo");
+  ta.value=(n>0?n:"__")+" d\u00edas "+t+" desde la confirmaci\u00f3n del abono o pago inicial.";
+  autosize(ta);
+}
+function autosize(t){t.style.height="auto";t.style.height=t.scrollHeight+"px";}
 function marcarLibre(id,p){
   const sv=document.getElementById("sv"+id);
   if(!sv)return;
@@ -524,14 +652,25 @@ function rellenarPrintVals(){
     const selZ=document.getElementById("sz"+id);
     const descInput=document.getElementById("sdesc"+id);
     let textoProd=selP.options[selP.selectedIndex].text;
-    if(isPersonalizado(selP.value) && descInput && descInput.value.trim()!==""){
-      textoProd=descInput.value.trim();
+    if(isPersonalizado(selP.value)){
+      textoProd=(descInput&&descInput.value.trim()!=="")?descInput.value.trim():"Producto personalizado";
     }
     const ppv=document.getElementById("ppv"+id);
     if(ppv)ppv.textContent=textoProd;
     const pzv=document.getElementById("pzv"+id);
-    if(pzv)pzv.textContent=selZ.options[selZ.selectedIndex]?selZ.options[selZ.selectedIndex].text:"—";
+    if(pzv)pzv.textContent=selZ.options[selZ.selectedIndex]?selZ.options[selZ.selectedIndex].text:"\u2014";
+    const dv=parseFloat(document.getElementById("sd"+id)?.value)||0;
+    const dt=document.getElementById("st"+id)?.value||"pct";
+    const pdv=document.getElementById("pdv"+id);
+    if(pdv)pdv.textContent=dv>0?(dt==="pct"?Math.min(dv,100)+"%":fmt(dv)):"\u2014";
   });
+  document.querySelectorAll(".icard textarea").forEach(t=>{
+    let d=t.nextElementSibling;
+    if(!d||!d.classList.contains("pvb")){d=document.createElement("div");d.className="pvb";t.after(d);}
+    d.textContent=t.value;
+  });
+  const det=document.getElementById("detalle");
+  document.getElementById("detwrap").classList.toggle("emptydet",!det||det.value.trim()==="");
 }
 function guardarPDF(){
   rellenarPrintVals();
@@ -567,6 +706,25 @@ addRow("Poleron Canguro",1,0);
 addRow("Polera Polo",1,0);
 addRow("Solo Estampado",1,0);
 document.getElementById("nro").value=siguienteCot();
+document.querySelectorAll(".icard textarea").forEach(t=>{autosize(t);t.addEventListener("input",()=>autosize(t));});
+calc();
+(function(){
+  /* Datos enviados desde el Calculador de Costos: #calc=<base64 JSON {c: cliente, i:[{n,q,p}]}> */
+  var m=/^#calc=(.+)$/.exec(location.hash);if(!m)return;
+  try{
+    var d=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));
+    if(d.c)document.getElementById("cliente").value=d.c;
+    var it=d.i||[];if(!it.length)return;
+    document.getElementById("filas").innerHTML="";
+    it.forEach(function(x){
+      addRow("Otro",1,x.q||1);
+      var id=uid-1;
+      document.getElementById("sdesc"+id).value=x.n||"";
+      document.getElementById("sv"+id).value=x.p||"";
+    });
+    calc();
+  }catch(e){}
+})();
 </script>
 </body>
 </html>
